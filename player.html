@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Lecteur Musique</title>
+<style>
+body{margin:0;font-family:Georgia,serif;background:#f0e3c6;color:#1a1410;padding:14px;text-align:center}
+h1{margin:6px 0 12px;font-size:1.3em;color:#5a3a1e}
+audio{width:100%;margin:8px 0}
+.list{display:flex;flex-direction:column;gap:6px;text-align:left;margin-top:10px}
+.list button{padding:7px 10px;border:1px solid #5a3a1e;background:#f5ead0;color:#1a1410;font-family:inherit;cursor:pointer;text-align:left;border-radius:3px}
+.list button:hover{background:#5a3a1e;color:#f0e3c6}
+.list button.cur{background:#8b5a2b;color:#fff;font-weight:700}
+.ctrls{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.ctrls button{padding:5px 12px;border:1px solid #5a3a1e;background:#f5ead0;cursor:pointer;border-radius:3px;font-family:inherit}
+</style>
+
+    <link rel="stylesheet" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/basedusite.css">
+    <link rel="stylesheet" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/style.css">
+    <script src="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/script.js" defer></script>
+    <script src="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/menu.js" defer></script>
+</head>
+<body>
+<h1>Lecteur Musique</h1>
+<audio id="ap" controls></audio>
+<div class="ctrls">
+  <button id="prev">&laquo; Precedent</button>
+  <button id="next">Suivant &raquo;</button>
+  <label><input type="checkbox" id="loop"> boucle</label>
+</div>
+<div class="list" id="list"></div>
+<script>
+var tracks=["musique/Musique%20%281%29.mp3","musique/Musique%20%282%29.mp3","musique/Musique%20%283%29.mp3","musique/Musique%20%284%29.mp3","musique/Musique%20%285%29.mp3","musique/Musique%20%286%29.mp3","musique/Musique%20%287%29.mp3"];
+var idx=parseInt(localStorage.getItem('musIdx')||'0',10);
+if(idx>=tracks.length) idx=0;
+var ap=document.getElementById('ap'),listEl=document.getElementById('list');
+function renderList(){
+  listEl.innerHTML='';
+  tracks.forEach(function(t,i){
+    var b=document.createElement('button');
+    b.textContent=(i+1)+'. '+decodeURIComponent(t.split('/').pop());
+    if(i===idx) b.className='cur';
+    b.addEventListener('click',function(){idx=i;load(true)});
+    listEl.appendChild(b);
+  });
+}
+function load(play){
+  ap.src=tracks[idx];
+  localStorage.setItem('musIdx',idx);
+  renderList();
+  if(play) ap.play().catch(function(){});
+}
+document.getElementById('prev').addEventListener('click',function(){idx=(idx-1+tracks.length)%tracks.length;load(true)});
+document.getElementById('next').addEventListener('click',function(){idx=(idx+1)%tracks.length;load(true)});
+document.getElementById('loop').addEventListener('change',function(e){ap.loop=e.target.checked});
+ap.addEventListener('ended',function(){idx=(idx+1)%tracks.length;load(true)});
+load(false);
+</script>
+</body>
+</html>
